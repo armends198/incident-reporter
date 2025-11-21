@@ -21,4 +21,22 @@ Route::get('/index', function(){
 });
 
 
-Route::get('dashboard', [IncidentController::class, 'index']);
+Route::get('dashboard', [IncidentController::class, 'index'])->name('dashboard');
+
+// Incident Routes (only for logged-in users)
+Route::middleware(['auth', 'verified'])->group(function () {
+    
+    // Incident CRUD
+    Route::resource('incidents', IncidentController::class);
+    
+    // Additional incident routes
+    Route::get('/my-incidents', [IncidentController::class, 'myIncidents'])
+        ->name('incidents.my');
+    
+    Route::get('/pending-incidents', [IncidentController::class, 'pending'])
+        ->name('incidents.pending');
+    
+    Route::get('/resolved-incidents', [IncidentController::class, 'resolved'])
+        ->name('incidents.resolved');
+    
+});

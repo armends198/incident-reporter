@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Incident;
+use App\Models\IncidentCategory;
+use App\Models\Location;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use App\Models\User;
+
+
+class IncidentController extends Controller
+{
+    // Show all incidents (Admin sees all, Employee sees own)
+    public function index()
+    {
+        /** @var User $user */
+            $user = Auth::user();
+
+        if ($user->isAdmin()) {
+            $incidents = Incident::with(['user', 'assignedUser'])
+                ->latest()
+                ->paginate(10);
+        } else {
+            $incidents = Incident::with(['user', 'assignedUser'])
+                ->where('user_id', $user->id)
+                ->latest()
+                ->paginate(10);
+        }
+
+        return Inertia::render('incidents/index', [
+            'incidents' => $incidents,
+        ]);
+    }
+
+    // Show create form
+    public function create()
+    {
+        $categories = IncidentCategory::where('is_active', true)->get();
+        $locations = Location::where('is_active', true)->get();
+
+        return Inertia::render('incidents/create', [
+            'categories' => $categories,
+            'locations' => $locations,
+        ]);
+    }
+
+    // Store new incident
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'category' => 'required|string',
+            'location' => 'required|string',
+            'priority' => 'required|in:low,medium,high',
+            'photo' => 'nullable|image|max:2048',
+        ]);
+
+        $validated['user_id'] = Auth::id();
+        $validated['status'] = 'pending';
+
+        // Handle photo upload
+        if ($request->hasFile('photo')) {
+            $validated['photo_path'] = $request->file('photo')->store('incidents', 'public');
+        }
+
+        Incident::create($validated);
+
+        return redirect()->route('incidents.index')
+            ->with('success', 'Incident reported successfully!');
+    }
+
+    // Show single incident
+    public function show(Incident $incident)
+    {
+        $incident->load(['user', 'assignedUser', 'comments.user']);
+
+        return Inertia::render('incidents/show', [
+            'incident' => $incident,
+        ]);
+    }
+
+    // Show edit form
+    public function edit(Incident $incident)
+    {
+        $categories = IncidentCategory::where('is_active', true)->get();
+        $locations = Location::where('is_active', true)->get();
+
+        return Inertia::render('incidents/edit', [
+            'incident' => $incident,
+            'categories' => $categories,
+            'locations' => $locations,
+        ]);
+    }
+
+    // Update incident
+    public function update(Request $request, Incident $incident)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'category' => 'required|string',
+            'location' => 'required|string',
+            'priority' => 'required|in:low,medium,high',
+            'status' => 'required|in:pending,in_progress,resolved',
+            'photo' => 'nullable|image|max:2048',
+        ]);
+
+        // Handle photo upload
+        if ($request->hasFile('photo')) {
+            $validated['photo_path'] = $request->file('photo')->store('incidents', 'public');
+        }
+
+        // Set resolved_at if status changed to resolved
+        if ($validated['status'] === 'resolved' && $incident->status !== 'resolved') {
+            $validated['resolved_at'] = now();
+        }
+
+        $incident->update($validated);
+
+        return redirect()->route('incidents.index')
+            ->with('success', 'Incident updated successfully!');
+    }
+
+    // Delete incident
+    public function destroy(Incident $incident)
+    {
+        $incident->delete();
+
+        return redirect()->route('incidents.index')
+            ->with('success', 'Incident deleted successfully!');
+    }
+        // Show only my incidents
+    public function myIncidents()
+    {
+        $incidents = Incident::with(['user', 'assignedUser'])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->paginate(10);
+
+        return Inertia::render('incidents/my-incidents', [
+            'incidents' => $incidents,
+        ]);
+    }
+
+    // Show pending incidents
+    public function pending()
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $query = Incident::with(['user', 'assignedUser'])
+            ->where('status', 'pending');
+
+        // If not admin, only show own incidents
+        if (!$user->isAdmin()) {
+            $query->where('user_id', $user->id);
+        }
+
+        $incidents = $query->latest()->paginate(10);
+
+        return Inertia::render('incidents/pending', [
+            'incidents' => $incidents,
+        ]);
+    }
+
+    // Show resolved incidents
+    public function resolved()
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $query = Incident::with(['user', 'assignedUser'])
+            ->where('status', 'resolved');
+
+        // If not admin, only show own incidents
+        if (!$user->isAdmin()) {
+            $query->where('user_id', $user->id);
+        }
+
+        $incidents = $query->latest()->paginate(10);
+
+        return Inertia::render('incidents/resolved', [
+            'incidents' => $incidents,
+        ]);
+    }
+}
