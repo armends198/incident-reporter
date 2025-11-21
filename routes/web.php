@@ -21,7 +21,7 @@ Route::get('/index', function(){
 });
 
 
-Route::get('dashboard', [IncidentController::class, 'index'])->name('dashboard');
+Route::get('dashboard', [IncidentController::class, 'dashboard'])->name('dashboard')->middleware(['auth', 'verified']);
 
 // Incident Routes (only for logged-in users)
 Route::middleware(['auth', 'verified'])->group(function () {

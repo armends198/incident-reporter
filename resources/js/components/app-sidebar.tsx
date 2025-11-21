@@ -13,14 +13,45 @@ import {
 import { dashboard } from '@/routes';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-react';
+import { 
+    LayoutGrid, 
+    AlertTriangle, 
+    Plus, 
+    List, 
+    Clock, 
+    CheckCircle,
+    FileText,
+    Users,
+    BookOpen,
+    Folder
+} from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
-        href: dashboard(),
+        href: '/dashboard',
         icon: LayoutGrid,
+    },
+    {
+        title: 'Create Incident',
+        href: '/incidents/create',
+        icon: Plus,
+    },
+    {
+        title: 'All Incidents',
+        href: '/incidents',
+        icon: List,
+    },
+    {
+        title: 'Pending',
+        href: '/pending-incidents',
+        icon: Clock,
+    },
+    {
+        title: 'Resolved',
+        href: '/resolved-incidents',
+        icon: CheckCircle,
     },
 ];
 
@@ -51,11 +82,9 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
-
             <SidebarContent>
                 <NavMain items={mainNavItems} />
             </SidebarContent>
-
             <SidebarFooter>
                 <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />

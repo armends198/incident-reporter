@@ -13,6 +13,38 @@ use App\Models\User;
 
 class IncidentController extends Controller
 {
+
+    // Dashboard with statistics
+public function dashboard()
+{
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        // Get statistics
+        if ($user->isAdmin()) {
+            $totalIncidents = Incident::count();
+            $pendingIncidents = Incident::where('status', 'pending')->count();
+            $inProgressIncidents = Incident::where('status', 'in_progress')->count();
+            $resolvedIncidents = Incident::where('status', 'resolved')->count();
+            $recentIncidents = Incident::with('user')->latest()->take(5)->get();
+        } else {
+            $totalIncidents = Incident::where('user_id', $user->id)->count();
+            $pendingIncidents = Incident::where('user_id', $user->id)->where('status', 'pending')->count();
+            $inProgressIncidents = Incident::where('user_id', $user->id)->where('status', 'in_progress')->count();
+            $resolvedIncidents = Incident::where('user_id', $user->id)->where('status', 'resolved')->count();
+            $recentIncidents = Incident::with('user')->where('user_id', $user->id)->latest()->take(5)->get();
+        }
+
+        return Inertia::render('dashboard', [
+            'stats' => [
+                'total' => $totalIncidents,
+                'pending' => $pendingIncidents,
+                'in_progress' => $inProgressIncidents,
+                'resolved' => $resolvedIncidents,
+            ],
+            'recentIncidents' => $recentIncidents,
+        ]);
+    }
     // Show all incidents (Admin sees all, Employee sees own)
     public function index()
     {
