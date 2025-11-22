@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\IncidentController;
-
+use App\Http\Controllers\UserController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -39,4 +39,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/resolved-incidents', [IncidentController::class, 'resolved'])
         ->name('incidents.resolved');
     
+
+        Route::resource('users', UserController::class);
 });

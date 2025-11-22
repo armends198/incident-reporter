@@ -39,6 +39,11 @@ const mainNavItems: NavItem[] = [
         icon: Plus,
     },
     {
+        title: 'My Incidents',      
+        href: '/my-incidents',
+        icon: AlertTriangle,
+    },
+    {
         title: 'All Incidents',
         href: '/incidents',
         icon: List,
