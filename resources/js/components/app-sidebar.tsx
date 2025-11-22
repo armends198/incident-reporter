@@ -21,7 +21,7 @@ import {
     Clock, 
     CheckCircle,
     FileText,
-    Users,
+    Users, 
     BookOpen,
     Folder
 } from 'lucide-react';
@@ -57,6 +57,11 @@ const mainNavItems: NavItem[] = [
         title: 'Resolved',
         href: '/resolved-incidents',
         icon: CheckCircle,
+    },
+    {
+        title: 'Users',
+        href: '/users',
+        icon: Users,
     },
 ];
 

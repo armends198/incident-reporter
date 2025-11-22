@@ -5,6 +5,7 @@ use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\IncidentCommentController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -39,6 +40,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/resolved-incidents', [IncidentController::class, 'resolved'])
         ->name('incidents.resolved');
     
+    // User Management (Admin only)
+    Route::resource('users', UserController::class);
+    
+    // Incident Comments
+    Route::post('/incidents/{incident}/comments', [IncidentCommentController::class, 'store'])
+        ->name('incidents.comments.store');
 
-        Route::resource('users', UserController::class);
+    Route::delete('/comments/{comment}', [IncidentCommentController::class, 'destroy'])
+        ->name('comments.destroy');
 });

@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import { FormEvent } from 'react';
 
 interface User {
     id: number;
@@ -12,6 +13,7 @@ interface Comment {
     id: number;
     comment: string;
     created_at: string;
+    user_id: number;
     user: User;
 }
 
@@ -33,15 +35,29 @@ interface Incident {
 
 interface Props {
     incident: Incident;
+    auth: {
+        user: User;
+    };
 }
 
-export default function ShowIncident({ incident }: Props) {
+export default function ShowIncident({ incident, auth }: Props) {
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Incidents', href: '/incidents' },
         { title: incident.title, href: `/incidents/${incident.id}` },
     ];
+
+    const { data, setData, post, processing, reset, errors } = useForm({
+        comment: '',
+    });
+
+    const handleSubmit = (e: FormEvent) => {
+        e.preventDefault();
+        post(`/incidents/${incident.id}/comments`, {
+            onSuccess: () => reset(),
+        });
+    };
 
     const getPriorityColor = (priority: string) => {
         switch (priority) {
@@ -161,8 +177,35 @@ export default function ShowIncident({ incident }: Props) {
                         Comments ({incident.comments.length})
                     </h2>
 
+                    {/* Add Comment Form */}
+                    <form onSubmit={handleSubmit} className="mb-6">
+                        <textarea
+                            value={data.comment}
+                            onChange={e => setData('comment', e.target.value)}
+                            rows={3}
+                            placeholder="Add a comment..."
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
+                                       bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100
+                                       focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                        {errors.comment && (
+                            <p className="text-red-500 text-sm mt-1">{errors.comment}</p>
+                        )}
+                        <div className="mt-2">
+                            <button
+                                type="submit"
+                                disabled={processing || !data.comment.trim()}
+                                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 
+                                           disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {processing ? 'Posting...' : 'Post Comment'}
+                            </button>
+                        </div>
+                    </form>
+
+                    {/* Comments List */}
                     {incident.comments.length === 0 ? (
-                        <p className="text-gray-500 dark:text-gray-400">No comments yet.</p>
+                        <p className="text-gray-500 dark:text-gray-400">No comments yet. Be the first to comment!</p>
                     ) : (
                         <div className="space-y-4">
                             {incident.comments.map(comment => (
@@ -171,9 +214,21 @@ export default function ShowIncident({ incident }: Props) {
                                         <span className="font-medium text-gray-900 dark:text-gray-100">
                                             {comment.user.name}
                                         </span>
-                                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                                            {formatDate(comment.created_at)}
-                                        </span>
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-sm text-gray-500 dark:text-gray-400">
+                                                {formatDate(comment.created_at)}
+                                            </span>
+                                            {(comment.user_id === auth.user.id) && (
+                                                <Link
+                                                    href={`/comments/${comment.id}`}
+                                                    method="delete"
+                                                    as="button"
+                                                    className="text-red-600 hover:underline text-sm"
+                                                >
+                                                    Delete
+                                                </Link>
+                                            )}
+                                        </div>
                                     </div>
                                     <p className="text-gray-700 dark:text-gray-300">{comment.comment}</p>
                                 </div>

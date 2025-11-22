@@ -112,9 +112,12 @@ public function dashboard()
 
         return Inertia::render('incidents/show', [
             'incident' => $incident,
+            'auth' => [
+                'user' => Auth::user(),
+            ],
         ]);
     }
-
+    
     // Show edit form
     public function edit(Incident $incident)
     {
