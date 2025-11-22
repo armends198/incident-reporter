@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { 
     LayoutGrid, 
     AlertTriangle, 
@@ -21,54 +21,11 @@ import {
     Clock, 
     CheckCircle,
     FileText,
-    Users, 
+    Users,
     BookOpen,
     Folder
 } from 'lucide-react';
 import AppLogo from './app-logo';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: '/dashboard',
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Create Incident',
-        href: '/incidents/create',
-        icon: Plus,
-    },
-    {
-        title: 'My Incidents',      
-        href: '/my-incidents',
-        icon: AlertTriangle,
-    },
-    {
-        title: 'All Incidents',
-        href: '/incidents',
-        icon: List,
-    },
-    {
-        title: 'Pending',
-        href: '/pending-incidents',
-        icon: Clock,
-    },
-    {
-        title: 'Resolved',
-        href: '/resolved-incidents',
-        icon: CheckCircle,
-    },
-    {
-        title: 'Reports',          
-        href: '/reports',
-        icon: FileText,
-    },
-    {
-        title: 'Users',
-        href: '/users',
-        icon: Users,
-    },
-];
 
 const footerNavItems: NavItem[] = [
     {
@@ -84,6 +41,57 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage().props as any;
+    const isAdmin = auth?.user?.role === 'admin';
+
+    // Build nav items based on role
+    const mainNavItems: NavItem[] = [
+        {
+            title: 'Dashboard',
+            href: '/dashboard',
+            icon: LayoutGrid,
+        },
+        {
+            title: 'Create Incident',
+            href: '/incidents/create',
+            icon: Plus,
+        },
+        {
+            title: 'My Incidents',
+            href: '/my-incidents',
+            icon: AlertTriangle,
+        },
+        {
+            title: 'All Incidents',
+            href: '/incidents',
+            icon: List,
+        },
+        {
+            title: 'Pending',
+            href: '/pending-incidents',
+            icon: Clock,
+        },
+        {
+            title: 'Resolved',
+            href: '/resolved-incidents',
+            icon: CheckCircle,
+        },
+        {
+            title: 'Reports',
+            href: '/reports',
+            icon: FileText,
+        },
+    ];
+
+    // Add Users link only for admin
+    if (isAdmin) {
+        mainNavItems.push({
+            title: 'Users',
+            href: '/users',
+            icon: Users,
+        });
+    }
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
