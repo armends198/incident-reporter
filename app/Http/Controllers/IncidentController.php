@@ -119,18 +119,20 @@ public function dashboard()
     }
     
     // Show edit form
+ // Show edit form
     public function edit(Incident $incident)
     {
         $categories = IncidentCategory::where('is_active', true)->get();
         $locations = Location::where('is_active', true)->get();
+        $users = User::where('is_active', true)->get(); // Add this
 
         return Inertia::render('incidents/edit', [
             'incident' => $incident,
             'categories' => $categories,
             'locations' => $locations,
+            'users' => $users, 
         ]);
     }
-
     // Update incident
     public function update(Request $request, Incident $incident)
     {
@@ -141,6 +143,7 @@ public function dashboard()
             'location' => 'required|string',
             'priority' => 'required|in:low,medium,high',
             'status' => 'required|in:pending,in_progress,resolved',
+            'assigned_to' => 'nullable|exists:users,id',  // Add this
             'photo' => 'nullable|image|max:2048',
         ]);
 
@@ -154,12 +157,16 @@ public function dashboard()
             $validated['resolved_at'] = now();
         }
 
+        // Handle empty assigned_to
+        if (empty($validated['assigned_to'])) {
+            $validated['assigned_to'] = null;
+        }
+
         $incident->update($validated);
 
         return redirect()->route('incidents.index')
             ->with('success', 'Incident updated successfully!');
     }
-
     // Delete incident
     public function destroy(Incident $incident)
     {

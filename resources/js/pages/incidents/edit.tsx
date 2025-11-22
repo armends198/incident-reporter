@@ -1,4 +1,4 @@
-import { Head, Link, useForm, router } from '@inertiajs/react';
+import { Head, Link, useForm, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { FormEvent } from 'react';
@@ -13,6 +13,13 @@ interface Location {
     name: string;
 }
 
+interface User {
+    id: number;
+    name: string;
+    email: string;
+    role: 'admin' | 'employee';
+}
+
 interface Incident {
     id: number;
     title: string;
@@ -22,15 +29,20 @@ interface Incident {
     priority: 'low' | 'medium' | 'high';
     status: 'pending' | 'in_progress' | 'resolved';
     photo_path: string | null;
+    assigned_to: number | null;
 }
 
 interface Props {
     incident: Incident;
     categories: Category[];
     locations: Location[];
+    users: User[];
 }
 
-export default function EditIncident({ incident, categories, locations }: Props) {
+export default function EditIncident({ incident, categories, locations, users }: Props) {
+
+    const { auth } = usePage().props as any;
+    const isAdmin = auth?.user?.role === 'admin';
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
@@ -45,6 +57,7 @@ export default function EditIncident({ incident, categories, locations }: Props)
         location: incident.location,
         priority: incident.priority,
         status: incident.status,
+        assigned_to: incident.assigned_to || '',
         photo: null as File | null,
         _method: 'PUT',
     });
@@ -196,6 +209,29 @@ export default function EditIncident({ incident, categories, locations }: Props)
                             <option value="resolved">Resolved</option>
                         </select>
                     </div>
+
+                    {/* Assign To (Admin Only) */}
+                    {isAdmin && (
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Assign To
+                            </label>
+                            <select
+                                value={data.assigned_to}
+                                onChange={e => setData('assigned_to', e.target.value ? Number(e.target.value) : '')}
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
+                                           bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100
+                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                                <option value="">Not assigned</option>
+                                {users.map(user => (
+                                    <option key={user.id} value={user.id}>
+                                        {user.name} ({user.role})
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
 
                     {/* Current Photo */}
                     {incident.photo_path && (

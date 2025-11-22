@@ -59,6 +59,11 @@ const mainNavItems: NavItem[] = [
         icon: CheckCircle,
     },
     {
+        title: 'Reports',          
+        href: '/reports',
+        icon: FileText,
+    },
+    {
         title: 'Users',
         href: '/users',
         icon: Users,
