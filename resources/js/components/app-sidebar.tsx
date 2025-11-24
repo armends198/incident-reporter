@@ -30,7 +30,7 @@ import AppLogo from './app-logo';
 const footerNavItems: NavItem[] = [
     {
         title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
+        href: 'https://github.com/armends198/incident-reporter.git',
         icon: Folder,
     },
     {
